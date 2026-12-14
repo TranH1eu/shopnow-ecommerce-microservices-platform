@@ -1,0 +1,61 @@
+sonar-report:
+  stage: report
+  image: node:20
+  before_script:
+    - echo "192.168.1.115 sonarqube.hidevops.online" >> /etc/hosts
+    - apt-get update && apt-get install -y chromium && apt-get install -y jq
+    - npm install puppeteer
+    - >
+      SECRET=$(curl -s  --header "X-Vault-Token: $SONAR_TOKEN"   --request GET   https://vault.hidevops.online/v1/kv/data/sonar/secret | jq -r ".data.data")
+    - export SONAR_HOST_URL=$(echo $SECRET | jq -r '.url')
+    - export SONAR_TOKEN=$(echo $SECRET | jq -r '.token')
+    - export SONAR_cart=$(echo $SECRET | jq -r '.cart')
+    - export SONAR_PASSWORD=$(echo $SECRET | jq -r '.password')
+  script:
+    - |
+      cat > screenshot.js << 'EOF'
+      const puppeteer = require('puppeteer');
+
+      (async () => {
+        const projectId = process.env.CI_PROJECT_NAME;
+
+        const browser = await puppeteer.launch({
+          headless: true,
+          args: ['--no-sandbox', '--disable-setuid-sandbox'],
+          executablePath: '/usr/bin/chromium'
+        });
+
+        const page = await browser.newPage();
+        await page.setViewport({ width: 1920, height: 1080});
+
+        await page.goto(`${process.env.SONAR_HOST_URL}sessions/new?return_to=%2F`, {waitUntil: 'networkidle2'});
+
+        await page.waitForSelector('#login-input', {timeout: 10000} );
+        await page.type('#login-input', process.env.SONAR_USER);
+        
+        await page.waitForSelector('#password-input', {timeout: 10000});
+        await page.type('#password-input', process.env.SONAR_PASSWORD);
+
+        await Promise.all([
+          page.click('button[type="submit"]'),
+          page.waitForNavigation({ waitUntil: 'networkidle2' })
+        ]);
+
+        const issueUrl = `${process.env.SONAR_HOST_URL}project/issues?s=IMPACT_RANK&issueStatuses=CONFIRMED%2COPEN&id=${projectId}`;
+        await page.goto(issueUrl, {waitUntil: 'networkidle2'});
+
+        await page.screenshot({path: 'sonar-report.png', fullPage: true});
+
+        await browser.close();
+      })();
+      EOF
+    - node screenshot.js
+
+    - >
+      curl -s -X POST https://api.telegram.org/bot8920841500:AAGVfKfmeWa2F1EtC2DsJL2BIDi6SlhcIwk/sendPhoto
+      -F chat_id=-5357300076
+      -F photo=@sonar-report.png
+      -F caption="SonarQube Report for *${CI_PROJECT_NAME}* (${CI_COMMIT_SHORT_SHA})"
+      -F parse_mode=Markdown
+
+
