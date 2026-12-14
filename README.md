@@ -134,7 +134,16 @@ Jenkins agent -> cloudflared access tcp (service token) -> Cloudflare Access -> 
 <hr>
 
 <!-- 📌 ẢNH 9 (tùy chọn): Patroni cluster (`patronictl list`) hiển thị leader và replica -->
-![PostgreSQL HA](ADD_IMAGE_LINK)
+<figure>
+  ![Uploading Screenshot 2026-12-15 001402.png…]()
+
+  <br />
+  <p align="center">
+    <em>Ảnh 6: Patroni cluster</em>
+  </p>
+  <br />
+</figure>
+<hr>
 
 ## Author
 
