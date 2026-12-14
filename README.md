@@ -36,7 +36,7 @@ GitLab push -> Jenkins -> SonarQube -> Docker build -> Harbor -> kubectl set ima
 ```
 
 <!-- 📌 ẢNH 2: Màn hình Jenkins "Build with Parameters" (server, hash, rollbackFile, action) -->
-![Jenkins Parameters](ADD_IMAGE_LINK)
+![Jenkins Parameters](<img width="1902" height="909" alt="Screenshot 2026-12-14 225454" src="https://github.com/user-attachments/assets/9050049e-9e77-462b-bc72-aa50903cbb67" />)
 
 <!-- 📌 ẢNH 3: Jenkins Stage View của một lần build thành công -->
 ![Pipeline Stages](ADD_IMAGE_LINK)
