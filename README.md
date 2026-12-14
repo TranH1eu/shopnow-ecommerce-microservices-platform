@@ -85,7 +85,8 @@ Jenkins agent -> cloudflared access tcp (service token) -> Cloudflare Access -> 
 <!-- 📌 ẢNH 5: Báo cáo SonarQube hoặc tin nhắn Telegram nhận report -->
 
 <figure>
-  <img width="405" height="265" alt="image" src="https://github.com/user-attachments/assets/40395841-377c-413f-9c52-8c4021d5bac2" />
+  <img width="1364" height="1063" alt="image" src="https://github.com/user-attachments/assets/2202ea19-2d86-482b-b37d-12235f12d59e" />
+
 
   <br />
   <p align="center">
