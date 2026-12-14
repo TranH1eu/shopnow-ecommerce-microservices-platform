@@ -43,7 +43,7 @@ GitLab push -> Jenkins -> SonarQube -> Docker build -> Harbor -> kubectl set ima
 
   <br />
   <p align="center">
-    <em>Ảnh 6: Jenkins parameter</em>
+    <em>Ảnh 2: Jenkins parameter</em>
   </p>
   <br />
 </figure>
@@ -55,7 +55,7 @@ GitLab push -> Jenkins -> SonarQube -> Docker build -> Harbor -> kubectl set ima
   <img width="1902" height="873" alt="Screenshot 2026-12-14 225555" src="https://github.com/user-attachments/assets/b6a58c32-8c8c-4f98-90d6-352bf8b7f65d" />
   <br />
   <p align="center">
-    <em>Ảnh 6: Jenkins stage view</em>
+    <em>Ảnh 3: Jenkins stage view</em>
   </p>
   <br />
 </figure>
@@ -75,7 +75,7 @@ Jenkins agent -> cloudflared access tcp (service token) -> Cloudflare Access -> 
   <img width="2516" height="1239" alt="Screenshot 2026-10-15 152040" src="https://github.com/user-attachments/assets/78588e47-b39b-4fa3-a33c-c79fe354d4d4" />
   <br />
   <p align="center">
-    <em>Ảnh 6: Giao diện web ứng dụng</em>
+    <em>Ảnh 4: Giao diện web ứng dụng</em>
   </p>
   <br />
 </figure>
@@ -90,7 +90,7 @@ Jenkins agent -> cloudflared access tcp (service token) -> Cloudflare Access -> 
 
   <br />
   <p align="center">
-    <em>Ảnh 6: Gửi báo cáo SonarQube đến chatbot</em>
+    <em>Ảnh 5: Gửi báo cáo SonarQube đến chatbot</em>
   </p>
   <br />
 </figure>
@@ -115,7 +115,7 @@ Jenkins agent -> cloudflared access tcp (service token) -> Cloudflare Access -> 
   <img width="1901" height="900" alt="Screenshot 2026-10-15 162251" src="https://github.com/user-attachments/assets/bb037a4e-b595-43fd-8739-0abe4bdfecb6" />
   <br />
   <p align="center">
-    <em>Ảnh 6: Kibana service log</em>
+    <em>Ảnh 7: Kibana service log</em>
   </p>
   <br />
 </figure>
@@ -127,7 +127,7 @@ Jenkins agent -> cloudflared access tcp (service token) -> Cloudflare Access -> 
   <img width="1901" height="901" alt="Screenshot 2026-12-14 232609" src="https://github.com/user-attachments/assets/83d221c6-e46f-4bec-a4c7-80f2c170b996" />
   <br />
   <p align="center">
-    <em>Ảnh 6: kubernetes rancher ui</em>
+    <em>Ảnh 8: kubernetes rancher ui</em>
   </p>
   <br />
 </figure>
@@ -140,7 +140,7 @@ Jenkins agent -> cloudflared access tcp (service token) -> Cloudflare Access -> 
 
   <br />
   <p align="center">
-    <em>Ảnh 6: Patroni cluster</em>
+    <em>Ảnh 9: Patroni cluster</em>
   </p>
   <br />
 </figure>
