@@ -1,0 +1,67 @@
+
+pipeline {
+    agent { label 'jenkins-agent' }
+
+    environment {
+        AWS_REGION = 'ap-southeast-1'
+        AWS_ACCOUNT_ID = '123456789012'
+        ECR_REPOSITORY = 'staging/nestjs'
+        IMAGE_TAG = 'latest'
+    }
+
+    stages {
+        stage('Configure AWS credentials') {
+            steps {
+                withCredentials([
+                    usernamePassword(
+                        credentialsId: 'aws-ecr-credentials',
+                        usernameVariable: 'AWS_ACCESS_KEY_ID',
+                        passwordVariable: 'AWS_SECRET_ACCESS_KEY'
+                    )
+                ]) {
+                    sh '''
+                        set +x
+                        aws sts get-caller-identity
+                    '''
+                }
+            }
+        }
+
+        stage('Login to Amazon ECR') {
+            steps {
+                withCredentials([
+                    usernamePassword(
+                        credentialsId: 'aws-ecr-credentials',
+                        usernameVariable: 'AWS_ACCESS_KEY_ID',
+                        passwordVariable: 'AWS_SECRET_ACCESS_KEY'
+                    )
+                ]) {
+                    sh '''
+                        set +x
+                        aws ecr get-login-password \
+                        --region "$AWS_REGION" |
+                        docker login \
+                          --username AWS \
+                          --password-stdin \
+                          "$AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com"
+                    '''
+                }
+            }
+        }
+
+        stage('Build and Push Docker Image') {
+            steps {
+                script {
+                    def registry =
+                        "${env.AWS_ACCOUNT_ID}.dkr.ecr.${env.AWS_REGION}.amazonaws.com"
+                    def image = "${registry}/${env.ECR_REPOSITORY}:${env.IMAGE_TAG}"
+
+                    sh """
+                        docker build -t '${image}' .
+                        docker push '${image}'
+                    """
+                }
+            }
+        }
+    }
+}

@@ -67,6 +67,9 @@ sonarqube-check:
     - runner-shared-1
 
 
+
+
+
 sonar-report:
   stage: report
   image: node:20
@@ -128,3 +131,24 @@ sonar-report:
       -F parse_mode=Markdown
   tags:
     - runner-shared-1    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

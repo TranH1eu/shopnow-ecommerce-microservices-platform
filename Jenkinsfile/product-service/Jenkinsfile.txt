@@ -1,0 +1,269 @@
+SERVICE_NAME       = "product-service"
+DOCKER_REPO        = "tranh1eu/product-service"
+GIT_URL            = "https://gitlab.com/shopnow-hidevops/product-service.git"
+K8S_NAMESPACE      = "shopnow"
+K8S_DEPLOYMENT     = "product-service-deployment"
+K8S_CONTAINER_NAME = "product-service"
+FOLDER_DEPLOY      = "/var/lib/jenkins/workspace/shopnow/product_service"
+FOLDER_BACKUP      = "/var/lib/jenkins/workspace/shopnow/product_service_backup"
+sonarOrg = "tth07112003"
+projectKey = "tth07112003_product-service"
+projectName = "product-service"
+chart_id = "-5357300076"
+
+
+String resolveTargetNode() {
+    def selected = params.server?.toString()?.trim()
+    return (selected in ["jenkins-agent", "jenkins-agent-2"]) ? selected : "jenkins-agent"
+}
+
+String resolveAction() {
+    def act = params.action?.toString()?.trim()
+    return act ? act : "auto-ci"
+}
+
+void runCheckout() {
+    stage('Checkout') {
+        def targetRef = params.hash?.toString()?.trim()
+        if (targetRef) {
+            checkout([
+                $class: 'GitSCM',
+                branches: [[name: targetRef]],
+                userRemoteConfigs: [[
+                    credentialsId: 'gitlab-git-https',
+                    url: GIT_URL
+                ]]
+            ])
+        } else {
+            // Khi chạy tự động qua webhook / branch
+            checkout scm
+        }
+    }
+}
+
+void runBackup() {
+    stage('Backup') {
+        def timeStamp = new Date().format("ddMMyyyy_HHmmss")
+        def zipFileName = "${SERVICE_NAME}_${timeStamp}.zip"
+        sh """
+            set -euo pipefail
+            cd '${FOLDER_DEPLOY}'
+            zip -r 'tmp_backup.zip' .
+            mv 'tmp_backup.zip' '${FOLDER_BACKUP}/${zipFileName}'
+            echo "Created backup: ${FOLDER_BACKUP}/${zipFileName}"
+        """
+    }
+}
+
+void runBuildAndPush(String imageTag) {
+    def fullImage = "${DOCKER_REPO}:${imageTag}"
+
+    stage('Build Image') {
+        sh """
+            set -euo pipefail
+            docker build -t '${fullImage}' .
+        """
+    }
+
+    stage('Push Image') {
+        withCredentials([usernamePassword(
+            credentialsId: 'dockerhub-account',
+            usernameVariable: 'DOCKER_USER',
+            passwordVariable: 'DOCKER_PASS'
+        )]) {
+            sh """
+                set -euo pipefail
+                echo "\$DOCKER_PASS" | docker login -u "\$DOCKER_USER" --password-stdin
+                docker push '${fullImage}'
+            """
+        }
+    }
+
+    stage('Cleanup Local Image') {
+        sh """
+            set -euo pipefail
+            docker rmi '${fullImage}' || true
+        """
+    }
+}
+
+void runK8sUpdate(String imageTag) {
+    def fullImage = "${DOCKER_REPO}:${imageTag}"
+    def setImageCmd = "kubectl set image deployment/${K8S_DEPLOYMENT} ${K8S_CONTAINER_NAME}=${fullImage} -n ${K8S_NAMESPACE}"
+
+    stage('Update K8s') {
+        withCredentials([
+            file(credentialsId: 'k8s-shopnow-kubeconfig', variable: 'KUBECONFIG'),
+            string(credentialsId: 'cf-access-client-id', variable: 'TUNNEL_SERVICE_TOKEN_ID'),
+            string(credentialsId: 'cf-access-client-secret', variable: 'TUNNEL_SERVICE_TOKEN_SECRET')
+        ]) {
+            withEnv(["SET_IMAGE_CMD=${setImageCmd}"]) {
+                sh '''
+                    set -euo pipefail
+                    if ! curl -sk --connect-timeout 2 https://127.0.0.1:16443/version >/dev/null 2>&1; then
+                        cloudflared access tcp --hostname k8s.hidevops.online --url 127.0.0.1:16443 >/tmp/cf-k8s.log 2>&1 &
+                        CF_PID=$!
+                        trap 'kill "$CF_PID" 2>/dev/null || true' EXIT
+
+                        for i in $(seq 1 20); do
+                            if curl -sk --connect-timeout 2 https://127.0.0.1:16443/version >/dev/null 2>&1; then
+                                break
+                            fi
+                            sleep 0.5
+                        done
+                    fi
+
+                    eval "$SET_IMAGE_CMD"
+                    kubectl -n ''' + K8S_NAMESPACE + ''' rollout status deployment/''' + K8S_DEPLOYMENT + ''' --timeout=120s
+                '''
+            }
+        }
+    }
+}
+
+void runRollback() {
+    def rollbackFile = params.rollbackFile?.toString()?.trim()
+    if (!rollbackFile) {
+        error("Vui lòng nhập tên file backup trong params.rollbackFile để rollback.")
+    }
+
+    stage('Confirm Rollback') {
+        input message: "Xác nhận rollback ${SERVICE_NAME} bằng file '${rollbackFile}'?", ok: "Rollback"
+    }
+
+    stage('Rollback Files') {
+        sh """
+            set -euo pipefail
+            find '${FOLDER_DEPLOY}' -mindepth 1 -delete
+            cd '${FOLDER_BACKUP}'
+            unzip '${rollbackFile}' -d '${FOLDER_DEPLOY}'
+        """
+    }
+}
+
+void runSonarqubeCheck() {
+    stage('checkCode') {
+        timeout(time: 15, unit: 'MINUTES') {
+            withCredentials([string(credentialsId: 'sonar-token-access', variable: 'SONAR_TOKEN')]) {
+                withEnv(["SONAR_ORG=${sonarOrg}",
+                         "PROJECT_KEY=${projectKey}",
+                         "PROJECT_NAME=${projectName}"]) {
+                    sh(label: 'sonarqube-check', script: '''
+                        set -eu
+                        chmod +x ./mvnw
+                        export MAVEN_OPTS="-Xmx512m"
+
+                        ./mvnw -B clean verify \
+                            org.sonarsource.scanner.maven:sonar-maven-plugin:5.9.0.7382:sonar \
+                            -Dtest='!*ApplicationTests' \
+                            -Dsurefire.failIfNoSpecifiedTests=false \
+                            -Dsonar.host.url=https://sonarcloud.io \
+                            -Dsonar.organization="$SONAR_ORG" \
+                            -Dsonar.projectKey="$PROJECT_KEY" \
+                            -Dsonar.projectName="$PROJECT_NAME" \
+                            -Dsonar.scanner.javaOpts=-Xmx512m \
+                            -Dsonar.qualitygate.wait=true
+                    ''')
+                }
+            }
+        }
+    }
+}
+
+void runSonarReport() {
+    stage('report') {
+        timeout(time: 10, unit: 'MINUTES') {
+            withCredentials([string(credentialsId: 'teleToken', variable: 'TG_TOKEN')]) {
+                withEnv(["PROJECT_KEY=${projectKey}",
+                         "CHART_ID=${chart_id}",
+                         "PROJECT_NAME=${projectName}"]) {
+                    sh(label: 'send report code', script: '''
+docker run --rm -i --shm-size=512m \
+    -e PROJECT_NAME \
+    -e TG_TOKEN \
+    -e PROJECT_KEY \
+    -e CHART_ID \
+    -e PUPPETEER_SKIP_DOWNLOAD=true \
+    node:20 bash -s << 'SCRIPT'
+set -e
+mkdir /tmp/report && cd /tmp/report
+
+apt-get update < /dev/null
+apt-get install -y chromium < /dev/null
+npm install puppeteer@24 < /dev/null
+
+cat > screenshot.js << 'JS'
+const puppeteer = require('puppeteer');
+
+(async () => {
+  const browser = await puppeteer.launch({
+    headless: true,
+    args: ['--no-sandbox', '--disable-setuid-sandbox'],
+    executablePath: '/usr/bin/chromium'
+  });
+  const page = await browser.newPage();
+  await page.setViewport({ width: 1920, height: 2000 });
+
+  const url = `https://sonarcloud.io/project/issues?id=${process.env.PROJECT_KEY}&impactSeverities=BLOCKER%2CHIGH%2CMEDIUM&impactSoftwareQualities=SECURITY%2CRELIABILITY&s=IMPACT_RANK&issueStatuses=OPEN%2CCONFIRMED`;
+  await page.goto(url, { waitUntil: 'networkidle2', timeout: 60000 });
+  await new Promise(r => setTimeout(r, 5000));
+
+  await page.screenshot({ path: 'sonar-report.png', fullPage: true });
+  await browser.close();
+})().catch(e => { console.error(e); process.exit(1); });
+JS
+
+node screenshot.js
+ls -l sonar-report.png
+
+curl -sS --fail-with-body -X POST "https://api.telegram.org/bot$TG_TOKEN/sendDocument" \
+    -F chat_id="$CHART_ID" \
+    -F document=@sonar-report.png \
+    -F caption='SonarQube Report: $PROJECT_NAME'
+SCRIPT
+''')
+                }
+            }
+        }
+    }
+}
+
+def targetNode = resolveTargetNode()
+def actionMode = resolveAction()
+
+node(targetNode) {
+    currentBuild.displayName = "#${BUILD_NUMBER} [${actionMode}]"
+    currentBuild.description = "Node: ${targetNode} | Action: ${actionMode}"
+
+    def shortCommit = (env.GIT_COMMIT ?: "build-${BUILD_NUMBER}").take(8)
+    def imageTag = "${BUILD_NUMBER}-${shortCommit}"
+
+    if (actionMode == "auto-ci") {
+        //Tự động khi có thay đổi code trên GitLab
+        runSonarqubeCheck()
+        runSonarReport()
+        runBackup()
+        runBuildAndPush(imageTag)
+        if (params.deployK8s == null || params.deployK8s) {
+            runK8sUpdate(imageTag)
+        }
+    }
+
+    else if (actionMode == "buildandpush") {
+        // Chạy thủ công với hash hoặc branch chỉ định
+        runCheckout()
+        runCheckCode()
+        runBuildAndPush(imageTag)
+        if (params.deployK8s == null || params.deployK8s) {
+            runK8sUpdate(imageTag)
+        }
+    }
+
+    else if (actionMode == "rollback") {
+        runRollback()
+    } else {
+
+        error("Action không hợp lệ: ${actionMode}")
+    }
+    
+}
