@@ -40,6 +40,12 @@ GitLab push -> Jenkins -> SonarQube -> Docker build -> Harbor -> kubectl set ima
 
 <figure>
   <img width="1902" height="909" alt="Screenshot 2026-12-14 225454" src="https://github.com/user-attachments/assets/b100d2e6-51b9-4d22-9e73-122a8d91d3af" />
+  <br />
+
+  <p align="center">
+    <em>Ảnh 6: Jenkins parameter</em>
+  </p>
+  <br />
   <figcaption><em>Ảnh 6: Jenkins parameter</em></figcaption>
 </figure>
 <hr>
