@@ -36,11 +36,12 @@ GitLab push -> Jenkins -> SonarQube -> Docker build -> Harbor -> kubectl set ima
 ```
 
 <!-- 📌 ẢNH 2: Màn hình Jenkins "Build with Parameters" (server, hash, rollbackFile, action) -->
-![Application]<img width="1902" height="909" alt="Screenshot 2026-12-14 225454" src="https://github.com/user-attachments/assets/b100d2e6-51b9-4d22-9e73-122a8d91d3af" />
+<img width="1902" height="909" alt="Screenshot 2026-12-14 225454" src="https://github.com/user-attachments/assets/b100d2e6-51b9-4d22-9e73-122a8d91d3af" />
 
 
 <!-- 📌 ẢNH 3: Jenkins Stage View của một lần build thành công -->
-![Pipeline Stages](ADD_IMAGE_LINK)
+<img width="1902" height="873" alt="Screenshot 2026-12-14 225555" src="https://github.com/user-attachments/assets/b6a58c32-8c8c-4f98-90d6-352bf8b7f65d" />
+
 
 ## Zero Trust Access to Kubernetes
 
@@ -51,19 +52,30 @@ Jenkins agent -> cloudflared access tcp (service token) -> Cloudflare Access -> 
 ## Screenshots
 
 <!-- 📌 ẢNH 4: Giao diện web ứng dụng (frontend) chạy trên domain -->
-![Application](ADD_IMAGE_LINK)
+<img width="2544" height="1061" alt="Screenshot 2026-10-15 142439" src="https://github.com/user-attachments/assets/28b7c0ea-0582-4985-9bbf-dfcf247c0fd6" />
+
+<img width="2516" height="1239" alt="Screenshot 2026-10-15 152040" src="https://github.com/user-attachments/assets/78588e47-b39b-4fa3-a33c-c79fe354d4d4" />
+
+<img width="2544" height="1257" alt="Screenshot 2026-10-15 152052" src="https://github.com/user-attachments/assets/bb72c927-88a5-4be5-ae2b-b1037ed0be35" />
+
+
 
 <!-- 📌 ẢNH 5: Báo cáo SonarQube hoặc tin nhắn Telegram nhận report -->
-![SonarQube Report](ADD_IMAGE_LINK)
+<img width="1303" height="436" alt="image" src="https://github.com/user-attachments/assets/72584564-8443-4d4a-a6c8-e5494de2d6df" />
+
+
 
 <!-- 📌 ẢNH 6: Dashboard Grafana (service health) -->
-![Grafana](ADD_IMAGE_LINK)
+<img width="1917" height="824" alt="Screenshot 2026-10-14 162020" src="https://github.com/user-attachments/assets/0481a99f-377d-4f9d-809e-9418f77d427f" />
+
 
 <!-- 📌 ẢNH 7: Kibana log của service -->
-![Kibana](ADD_IMAGE_LINK)
+<img width="1901" height="900" alt="Screenshot 2026-10-15 162251" src="https://github.com/user-attachments/assets/bb037a4e-b595-43fd-8739-0abe4bdfecb6" />
+
 
 <!-- 📌 ẢNH 8: Rancher hoặc `kubectl get pods -n shopnow` thể hiện các service đang chạy -->
-![Kubernetes](ADD_IMAGE_LINK)
+<img width="1901" height="901" alt="Screenshot 2026-12-14 232609" src="https://github.com/user-attachments/assets/83d221c6-e46f-4bec-a4c7-80f2c170b996" />
+
 
 <!-- 📌 ẢNH 9 (tùy chọn): Patroni cluster (`patronictl list`) hiển thị leader và replica -->
 ![PostgreSQL HA](ADD_IMAGE_LINK)
