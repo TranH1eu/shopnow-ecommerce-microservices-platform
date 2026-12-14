@@ -135,7 +135,8 @@ Jenkins agent -> cloudflared access tcp (service token) -> Cloudflare Access -> 
 
 <!-- 📌 ẢNH 9 (tùy chọn): Patroni cluster (`patronictl list`) hiển thị leader và replica -->
 <figure>
-  ![Uploading Screenshot 2026-12-15 001402.png…]()
+  <img width="871" height="176" alt="Screenshot 2026-12-15 001402" src="https://github.com/user-attachments/assets/60ed6516-f8fd-41c2-baff-d4bc96508c04" />
+
 
   <br />
   <p align="center">
