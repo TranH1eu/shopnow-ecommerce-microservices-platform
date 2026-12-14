@@ -90,7 +90,7 @@ Jenkins agent -> cloudflared access tcp (service token) -> Cloudflare Access -> 
 
   <br />
   <p align="center">
-    <em>Ảnh 5: Gửi báo cáo SonarQube đến chatbot</em>
+    <em>Ảnh 5: Send sonar report to chatbot</em>
   </p>
   <br />
 </figure>
