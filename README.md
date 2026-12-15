@@ -3,7 +3,18 @@
 A microservices e-commerce platform deployed on an on-premises Kubernetes cluster (VMware), with automated CI/CD, API gateway, high-availability database, centralized logging, and monitoring.
 
 <!-- 📌 ẢNH 1: Sơ đồ kiến trúc tổng thể (user -> Cloudflare -> Nginx -> Ingress -> Kong -> services -> PostgreSQL) -->
-![Architecture](ADD_IMAGE_LINK)
+
+
+<figure>
+  <img width="1266" height="977" alt="image" src="https://github.com/user-attachments/assets/bb5d3ca0-ac1d-4c55-b5fd-bba556c4dc3a" />
+
+  <br />
+  <p align="center">
+    <em>Image 1: Shopnow architecture</em>
+  </p>
+  <br />
+</figure>
+<hr>
 
 ## Tech Stack
 
